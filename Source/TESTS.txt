@@ -1,0 +1,22 @@
+eX-dR1VE 1.7   /   Windows x64
+
+The frontend is cross-compiled with Zig 0.13.0. Test runs used Linux x64
+with Mesa offscreen rendering, SDL dummy audio and virtual controllers.
+
+- Direct startup to the main menu in a fresh directory. Checked the menu
+  screenshot, keyboard and mouse controls, fullscreen, remapping and Exit.
+- Read the signed Windows PE resources. The only group references all ten
+  images at 16, 20, 24, 32, 40, 48, 64, 96, 128 and 256 pixels. All images
+  match the eX monogram. The desktop shortcut refers to the EXE at index 0.
+- Checked the executable's self-signature against its own public certificate
+  and verified its timestamp. This does not confer public publisher trust.
+- Tested the recorder with Forged Hammer Genesis v003 on the Linux equivalent
+  built from the same x264 and FFmpeg sources with the same codec selection.
+  Manual stop produced 360 frames and closing while capturing produced 20.
+  Both clips contained H.264 and stereo AAC. Save/load and reopen each
+  reproduced all 35 reference frames.
+- Windows x64 packaging checks include the SDL imports, core entry points,
+  runtime hashes, archive contents and per-file upload sizes.
+- No native Windows or Explorer test, physical controller test, real Saturn
+  firmware test or console accuracy comparison was performed. The rebuilt
+  Windows Beetle core and Windows encoder have not been played on Windows.

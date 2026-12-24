@@ -1,0 +1,147 @@
+eX-dR1VE 1.7
+
+The custom C frontend is under src. Compile only main.c, which includes
+the other modules in order. If formatting the code, disable include sorting.
+The VeloRush PVM effect is in pvm.h. The frontend doesn't embed any games.
+The executable loads separate DLLs. GX is an upstream build. Beetle is
+compiled from the included unmodified upstream snapshot.
+Yabause has an eX-dR1VE-specific fixed-size state format. See below.
+
+The chrome Windows icon is supplied as src/ex-monogram.ico. To regenerate it
+from the pixel-art eX monogram, run these commands from
+Source in a Linux shell. The generator is separate from the frontend.
+
+(cd src && cc -O2 make_icon.c -lm -o /tmp/exdrive-icon && /tmp/exdrive-icon)
+
+
+Windows x64 cross-build using Zig 0.13.0 and SDL 2.32.10 MinGW development
+package, from the Source directory in a bash shell. Change sdl to your path.
+
+sdl=/path/to/SDL2-2.32.10/x86_64-w64-mingw32
+zig cc -target x86_64-windows-gnu -O2 -I$sdl/include/SDL2 -L$sdl/lib -Isrc -o ../eX-dR1VE-1.7.exe src/main.c src/app.rc $sdl/lib/libSDL2.dll.a -lcomdlg32 -lopengl32 -lshell32 -luser32 -lbcrypt -lole32 -luuid -Wl,--subsystem,windows -s
+
+Linux regression test with SDL2 development headers, desktop GL, OpenSSL development headers, FFmpeg with
+libx264 on PATH and matching Linux x86_64 libretro .so files
+in a separate writable test directory. Use a disposable test directory since
+this test writes settings, saves, raw framebuffer snapshots and a clip.
+
+cc -DTWIN_TEST -O2 $(sdl2-config --cflags) src/main.c -o /path/to/test/twin $(sdl2-config --libs) -lGL -lcrypto -lm
+SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy /path/to/test/twin /path/to/game
+
+Omit the game argument to run the menu-only tests.
+
+The test driver in test.h drives two SDL virtual gamepads and sends synthetic
+commands through Esc, Capture Video, Stop Capture and F5. Its timing is tailored to Forged Hammer
+Genesis v001/v003, Saturn v037 and MANTIDAE.cue v20. It checks the virtual pad states, video changes,
+audio signal, menu interruption, frame count, encoder result and GL errors.
+It also checks state round trips, rejects altered state payloads, and tests
+reopening the game with the core's declared persistence policy.
+Read eX-dR1VE.log and use ffprobe to inspect the two streams. A Linux build
+accepts a CLI game path or drag and drop. The native picker and folder button
+are Windows-specific.
+
+For the accuracy diagnostic, compile as above with both -DTWIN_TEST and
+-DACCURACY_TEST. Place this test binary in a new disposable directory with
+the Genesis Plus GX and Beetle Saturn .so files and no BIOS, settings or
+saves. The test makes temporary firmware fixtures and a small original
+68k bus diagnostic. Provide an absolute path to your own US Saturn CUE.
+
+SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy TEST_DISC="/absolute/path/MANTIDAE.cue" /path/to/test/twin
+
+The normal test build reads Display.cfg. The seven integers select CRT,
+scanlines, RGB split, bloom, preferred Saturn core, pad type and Hardware
+Accuracy. A six-integer 1.2 file has Standard selected. For the strict
+Genesis test use the line 1 80 80 43 2 6 1 and pass the v003 ROM path.
+
+For a two-process slot test add -DSLOTS_TEST alongside -DTWIN_TEST. Use a
+fresh directory for each game. First run the test with the game path, then
+run the same command with RELOAD=1 in the environment. The second process
+compares the loaded pictures and 60 subsequent frame CRCs for each slot.
+It saves a 960x720 bottom-up RGB24 capture as Screen10.rgb.
+
+YABAUSE 80f30eb / eX-dR1VE changes, 2026-12-24
+The complete original tree is in Yabause-80f30eb.tar.gz. Overlay the two
+modified sources in Yabause-ex14 before building. Keep their upstream GPL
+notices. The build uses Musashi, the interpreter, software video, no add-on
+cart and synchronous rendering. The fixed format stores VDP1 buffers,
+VDP2 line and cell-scroll data, field parity and clock fractions. It omits
+the legacy variable-size movie and screenshot sections. The frontend keeps
+a separate raw image and checks the game, profile, platform-specific core
+version, size and checksums. Yabause states from other builds are unsupported.
+
+From Source on Linux, using a fresh tree for each platform and no spaces
+in the build path, generate the Musashi tables with the native compiler.
+
+tar xzf Yabause-80f30eb.tar.gz
+cp Yabause-ex14/memory.c yabause/src/
+cp Yabause-ex14/libretro/libretro.c yabause/src/libretro/
+minmax=$PWD/Yabause-ex14/minmax.h
+cd yabause/src/libretro
+make generate-files
+
+For Windows x64, put Zig 0.13.0 on PATH. The forced include supplies MIN
+and MAX macros required by the bundled FLAC sources on MinGW.
+
+make -j5 HAVE_THREADS=0 platform=win CC="zig cc -target x86_64-windows-gnu -include $minmax -Wno-error=implicit-function-declaration -Wno-error=incompatible-function-pointer-types -Wno-error=int-conversion" LD="zig cc -target x86_64-windows-gnu" LDFLAGS="-shared -s -lwinmm -lws2_32" GIT_VERSION=80f30eb-ex14
+
+For Linux x64, in the separate prepared tree use
+make -j3 HAVE_THREADS=0 GIT_VERSION=80f30eb-ex14
+
+Windows builds from source produce an unsigned file. This release adds
+a one-build self-signed Authenticode signature and RFC 3161 timestamp.
+No signing key is included. For public builds use a trusted code signing
+identity that you control, then regenerate the checksums after signing.
+
+Check the signed executable icon using Python 3 with pefile installed.
+From the repository root run
+
+python Source/check-icon.py eX-dR1VE-1.7.exe extracted.ico
+
+The optional destination must not exist. The script checks the icon group
+and each image, then compares it to the original build input in Source/src.
+The desktop link uses index zero of the executable. No ICO is needed to run.
+
+BEETLE SATURN
+The Windows DLL is built from the unmodified snapshot supplied here.
+Extract the archive into a fresh directory outside any Git repository.
+Use MinGW-w64 GCC 14.2 (win32 threads), binutils and GNU make on Linux.
+
+tar xzf Beetle-Saturn-0094b49.tar.gz
+cd beetle-saturn-libretro-master
+make -j3 platform=win CC=x86_64-w64-mingw32-gcc LD=x86_64-w64-mingw32-gcc
+x86_64-w64-mingw32-strip --strip-unneeded mednafen_saturn_libretro.dll
+
+The version string is v1.32.1. Use the resulting DLL next to the executable.
+
+RECORDING
+Build the bundled FFmpeg 9.0.2 executable on x86_64 Linux. Put the FFmpeg
+and x264 archives plus build-recorder.sh in a fresh writable folder with
+no spaces. Use MinGW-w64 GCC 14.2 (win32 threads), GNU make, pkg-config,
+a native C compiler, binutils, tar, xz, gzip and NASM 2.16.03. Set the
+x86_64-w64-mingw32-gcc alternative to the win32 thread variant.
+
+bash build-recorder.sh
+
+The result is ffmpeg.exe in that folder. Copy it next to the frontend.
+The script builds 8-bit 4:2:0 x264 and links it statically into FFmpeg.
+The capture process reads uncompressed AVI from stdin and writes H.264
+and AAC to MP4. Only file and pipe protocols are enabled. This build
+is specific to the recorder. Refer to the two bundled source archives
+and Licenses/FFmpeg.txt and Licenses/x264.txt.
+
+GENESIS AND SDL
+Genesis Plus GX is the unchanged libretro build from the previous release.
+The 51348f6 source archive omits the upstream prebuilt DLL and DOL files.
+SDL2.dll comes from the official SDL2 2.32.10 MinGW x64 development kit.
+Each component keeps its own notices in Licenses and its source files.
+
+Upstream code and binaries
+https://buildbot.libretro.com/nightly/windows/x86_64/latest/
+https://buildbot.libretro.com/nightly/linux/x86_64/latest/
+https://github.com/libretro/Genesis-Plus-GX/tree/51348f6
+https://github.com/libretro/beetle-saturn-libretro/tree/0094b49fc0c01acb6d6636506559ed6c7378ae1f
+https://github.com/libretro/yabause/tree/80f30eb
+https://github.com/libsdl-org/SDL/releases/tag/release-2.32.10
+https://github.com/libretro/RetroArch/blob/master/libretro-common/include/libretro.h
+https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz
+https://code.videolan.org/videolan/x264/-/archive/stable/x264-stable.tar.gz
