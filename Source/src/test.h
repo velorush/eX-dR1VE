@@ -198,9 +198,93 @@ static int remapTests(void) {
     fprintf(stderr, "Remap errors = %d\n", problems);
     return problems;
 }
+static int displayTests(void) {
+    int errors = 0;
+    int pad = SDL_JoystickAttachVirtual(SDL_JOYSTICK_TYPE_GAMECONTROLLER, 6, 15, 1);
+    scanPads();
+    menu = 1;
+    focus = 11;
+    drawUI();
+    snapshot(18);
+    if (!padNotice || !strstr(notice, "connected")) errors++;
+    SDL_JoystickDetachVirtual(pad);
+    scanPads();
+    expires = 0;
+    keyTest(SDLK_F4);
+    drawUI();
+    if (menu != 2 || focus != displayFocus()) errors++;
+    const int centers[] = {55, 118, 176, 235, 281};
+    for (int i = 0; i <= COUNT(crtNames); i++) {
+        mx = centers[i];
+        my = 68;
+        click = true;
+        drawUI();
+        if (action != CRT_FIRST + i) errors++;
+        uiAction(action);
+        action = 0;
+        drawUI();
+        snapshot(20 + i);
+        if (displayFocus() != CRT_FIRST + i) errors++;
+        crt = crtStyle = 0;
+        settings(false);
+        if (displayFocus() != CRT_FIRST + i || crtStyle != SDL_min(i, COUNT(crtNames)-1)) errors++;
+    }
+    keyTest(SDLK_F3);
+    if (!crt || crtStyle != 3) errors++;
+    for (int i = 0; i < COUNT(crtNames); i++) {
+        hotkey(SDLK_F3, KMOD_SHIFT);
+        if (!crt || crtStyle != i || focus != displayFocus()) errors++;
+    }
+    uiAction(36);
+    keyTest(SDLK_ESCAPE);
+    drawUI();
+    if (crtStyle || !crt || menu != 1) errors++;
+    fprintf(stderr, "Display errors = %d\n", errors);
+    return errors;
+}
+#ifdef CRT_GAME_TEST
+static int gameDisplayTest(void) {
+    menu = 0;
+    for (int j = 0; j < 1400; j++) {
+        keys[0][START] = j % 135 < 3;
+        keys[0][RIGHT] = j > 750;
+        keys[0][BTN_A] = j > 850 && j%45 < 4;
+        masks[0] = (keys[0][START] << RETRO_DEVICE_ID_JOYPAD_START) |
+                   (keys[0][RIGHT] << RETRO_DEVICE_ID_JOYPAD_RIGHT) |
+                   (keys[0][BTN_A] << RETRO_DEVICE_ID_JOYPAD_A);
+        runFrame();
+        if (j == 440 || j == 860 || j == 1399) {
+            for (int i = 0; i < COUNT(crtNames); i++) {
+                uiAction(CRT_FIRST + i);
+                render(false);
+                snapshot(j * 10 + i);
+            }
+        }
+    }
+    keyTest(SDLK_ESCAPE);
+    render(false);
+    drawUI();
+    snapshot(19);
+    if (menu != 7) return 1;
+    keyTest(SDLK_ESCAPE);
+    if (menu != 0) return 2;
+    keyTest(SDLK_F5);
+    if (!recording) return 3;
+    for (int i = 0; i < 40; i++) {
+        if (i%10 == 0) hotkey(SDLK_F3, KMOD_SHIFT);
+        runFrame();
+        render(true);
+    }
+    keyTest(SDLK_F5);
+    return glGetError() || recording || strncmp(notice, "Saved ", 6);
+}
+#endif
 static int exercise(void) {
     testing = true;
     quit = true;
+#ifdef CRT_GAME_TEST
+    if (playing) return gameDisplayTest();
+#endif
     int problems = 0;
     if (!playing) {
         dw = 960;
@@ -248,6 +332,7 @@ static int exercise(void) {
                 problems++;
             action = 0;
         }
+        problems += displayTests();
         keyTest(SDLK_F3);
         expires = 0;
         drawUI();

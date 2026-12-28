@@ -6,10 +6,10 @@ import sys
 from pathlib import Path
 import pefile
 
-pe = pefile.PE(sys.argv[1] if len(sys.argv)>1 else 'eX-dR1VE-1.7.exe')
+pe = pefile.PE(sys.argv[1] if len(sys.argv)>1 else 'eX-dR1VE-1.8.exe')
 assert pe.FILE_HEADER.Machine == 0x8664
 assert pe.OPTIONAL_HEADER.Subsystem == 2
-assert pe.VS_FIXEDFILEINFO[0].FileVersionMS == 0x10007
+assert pe.VS_FIXEDFILEINFO[0].FileVersionMS == 0x10008
 assert pe.verify_checksum()
 def resources(kind):
     result = {}

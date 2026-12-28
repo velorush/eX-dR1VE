@@ -1,29 +1,36 @@
-eX-dR1VE 1.7   /   Windows x64 portable
+eX-dR1VE 1.8   /   Windows x64 portable
 Genesis (Mega Drive) and Sega Saturn
 
 QUICK START
 Extract the whole ZIP to a writable folder such as C:\Games\eX-dR1VE.
-Keep the DLLs and ffmpeg.exe next to eX-dR1VE-1.7.exe. Run eX-dR1VE-1.7.exe.
+Keep the DLLs and ffmpeg.exe next to eX-dR1VE-1.8.exe. Run eX-dR1VE-1.8.exe.
 A 64-bit Windows 10 or 11 PC with an OpenGL 3.0 desktop graphics driver is
 the target. No installer or online account is needed.
 Startup goes directly to the console menu or a game passed on the command line.
 
-NEW IN 1.7
+NEW IN 1.8
+Press Esc during gameplay to open the game menu. The main screen shows this
+shortcut below the console names. Gamepad notifications appear on that row.
+Press F4 to choose Sony PVM, Arcade, Home TV, Studio or Off. Press Shift+F3
+to cycle through the four CRT styles. F3 toggles the chosen style on and off.
+The choice is saved in Display.cfg. Older settings start with Sony PVM.
+
+DESKTOP SHORTCUT
 The eX monogram is embedded in the EXE at ten sizes. Use System > Desktop Link
 after extracting the complete package. This creates a new shortcut pointing to
 the embedded icon. It requires no separate icon file. Unpin shortcuts to older
 versions if they still show the old disc. To check a shortcut, open Properties
-and check that Target ends with eX-dR1VE-1.7.exe. After moving the portable
+and check that Target ends with eX-dR1VE-1.8.exe. After moving the portable
 folder, remove the old shortcut and use Desktop Link again.
 
-This release uses a compact recording-only build of FFmpeg. Keep the included
+The recorder uses a compact recording-only build of FFmpeg. Keep the included
 ffmpeg.exe beside the application.
 
 Select Exit on the main screen or Esc > Exit Program while playing.
 With a game open, select Exit again to confirm or Esc to cancel. Save
 your progress first. An active recording is finalized when you exit.
 
-Press F3 to toggle the PVM effect for games and menus. The Esc overlay and
+Press F3 to toggle the selected CRT effect for games and menus. The Esc overlay and
 notices stay sharp and are excluded from video capture.
 
 Genesis Hardware Accuracy works without a BIOS. Saturn Hardware Accuracy
@@ -59,7 +66,7 @@ requested by the core, timing and session totals.
 The Hardware Accuracy profile uses separate HW- state files for each game.
 The ten Standard slots keep their existing names. In-game battery saves are
 shared within each core. Back up your Saves and States folders when updating.
-To upgrade from 1.2 through 1.6, extract into a new folder. Copy your BIOS, Saves,
+To upgrade from 1.2 through 1.7, extract into a new folder. Copy your BIOS, Saves,
 States, Pad-*.cfg and Display.cfg into it while the emulator is closed.
 Leave the new executable, DLLs and recorder together.
 
@@ -71,7 +78,7 @@ SmartScreen may still warn. Do not install a test certificate into a trusted
 store or turn off protection. Check the ZIP against the separately published
 SHA-256 before use. From PowerShell in the extracted folder you can also run
 
-  Get-FileHash .\eX-dR1VE-1.7.exe -Algorithm SHA256
+  Get-FileHash .\eX-dR1VE-1.8.exe -Algorithm SHA256
 
 Compare the result with SHA256SUMS.txt. The manifest also covers the
 included runtime binaries. The EXE signature does
@@ -121,8 +128,9 @@ Back up Saves before changing cores. Give different games distinct filenames.
 
 KEYS
   F12, Ctrl+O  Open a game                 F1           Main menu / resume
-  Esc          Pause overlay / resume or back from a submenu
-  F2           Check or remap controllers  F3           Toggle PVM
+  Esc          Game menu / resume or back from a submenu
+  F2           Check or remap controllers  F3           Toggle CRT
+  Shift+F3     Next CRT style
   F4           Display controls            F5           Start / finish MP4
   F6           Save to selected slot       F7           Next slot
   F8           Load selected slot          F9           Save States menu
@@ -212,6 +220,10 @@ Beetle Saturn
   Standard keeps the previous Saturn core choice, including Auto fallback.
 
 DISPLAY
+Arcade uses a staggered phosphor mask and strong scanlines. Home TV softens
+edges and spreads color horizontally. Studio sharpens detail and uses fine
+vertical stripes with scanlines that vary with brightness. All four styles
+share the Scanlines, RGB Split and Bloom controls. Off shows original pixels.
 The PVM shader ports VeloRush RC8 game.html's mode 1 and emissive light pass
 to desktop GLSL. Scanlines and RGB split start at 80% and bloom at 43%,
 matching that source. The game's time-of-day signal is fixed to daylight.

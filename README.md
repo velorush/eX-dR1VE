@@ -1,21 +1,27 @@
 <img src="docs/ex.png" alt="eX" width="88" align="right">
 
-# eX-dR1VE 1.7
+# eX-dR1VE 1.8
 
-A portable Genesis / Mega Drive and Saturn emulator for 64-bit Windows. It opens directly to the console selector. You can play with a USB controller, switch the PVM filter on or off and record gameplay with stereo audio.
+A portable Genesis / Mega Drive and Saturn emulator for 64-bit Windows. It opens directly to the console selector. You can play with a USB controller, choose from four CRT filters and record gameplay with stereo audio.
 
 ![Main menu with Genesis and Saturn selectors](docs/menu.png)
 
 ## Start playing
 
-1. Download the portable ZIP from **Releases** or choose **Code → Download ZIP** on this repository.
-2. Extract everything to a writable folder. Keep the four DLLs and `ffmpeg.exe` next to **`eX-dR1VE-1.7.exe`**.
-3. Launch **`eX-dR1VE-1.7.exe`**. Choose a console or drop an extracted game onto the window. For a Saturn BIN/CUE disc, open the CUE file.
+1. Download a portable ZIP from [Releases](https://github.com/velorush/eX-dR1VE/releases). **Code → Download ZIP** contains the source tree. The instructions below describe version 1.8.
+2. Extract everything to a writable folder. Keep the four DLLs and `ffmpeg.exe` next to **`eX-dR1VE-1.8.exe`**.
+3. Launch **`eX-dR1VE-1.8.exe`**. Choose a console or drop an extracted game onto the window. For a Saturn BIN/CUE disc, open the CUE file.
 4. To create a desktop shortcut, select **System → Desktop Link**. The shortcut uses the embedded eX icon. If upgrading, replace shortcuts pinned to an earlier build.
 
-Windows 10 or 11 x64 and a desktop OpenGL 3.0 driver are required. The Windows application has a self-signed, timestamped signature. Windows may show an unknown-publisher warning. Check the [file hashes](SHA256SUMS.txt) before running.
+Windows 10 or 11 x64 and a desktop OpenGL 3.0 driver are required. The Windows application has a self-signed, timestamped signature. Windows may show an unknown-publisher warning. Use the checksums included with your download. The [1.8 hashes](SHA256SUMS.txt) apply only to that version.
 
 Games and console firmware are supplied by the player. For Saturn without a BIOS, use **System → Standard → Yabause**. Beetle Saturn requires a supported original BIOS dump imported through **System → Import BIOS**. Hardware Accuracy is an emulation profile. Exact equivalence with a physical console has not been established.
+
+## Picture settings
+
+Press **F4** to choose a CRT style. Sony PVM is the default. Arcade has a bold slot mask, Home TV blends colors for a warmer picture, and Studio uses a fine grille and sharper edges. All four have adjustable scanlines, RGB split and bloom. The filter applies to menus, gameplay and game recordings. Press **Esc during play** to open the game menu.
+
+![Display settings](docs/display.png)
 
 ## Quick controls
 
@@ -23,7 +29,8 @@ Games and console firmware are supplied by the player. For Saturn without a BIOS
 | --- | --- |
 | Esc | Pause, save, load, record, resume or exit |
 | F1 / F2 | Main menu / controller setup |
-| F3 / F4 | Toggle CRT / display settings |
+| F3 / F4 | Toggle the selected CRT / display settings |
+| Shift+F3 | Next CRT style |
 | F5 | Start or finish an H.264 MP4 with game audio |
 | F6 / F8 | Save / load the selected slot |
 | F7 / Shift+F7 | Next / previous slot |

@@ -84,7 +84,7 @@ static void quad(int invert) {
     glVertex2f(-1, 1);
     glEnd();
 }
-/* Both paths use the VeloRush PVM shader, each with its own bloom texture.
+/* The game and UI share the selected CRT style, each with its own bloom texture.
    Menus render straight to the display and never touch the capture target. */
 static void pvmLight(GLuint light, int tw, int th) {
     if (crt && glow) {
@@ -109,6 +109,9 @@ static void pvmDraw(GLuint light, int rw, int rh, bool ui) {
     SCALAR("split", split * (ui ? .0032f : .01f));
     SCALAR("glow", glow * .01f);
     SCALAR("power", crt ? 1 : 0);
+    gUniform1i(gGetUniformLocation(pvmProg, "style"), crtStyle);
+    gUniform2f(gGetUniformLocation(pvmProg, "pixel"), 1.f / (ui ? 320 : tw), 1.f / (ui ? 240 : th));
+    SCALAR("strength", ui ? .68f : 1.f);
     quad(1);
     gUseProgram(0);
 #undef SCALAR

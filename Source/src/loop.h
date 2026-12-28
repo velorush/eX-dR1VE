@@ -3,8 +3,8 @@ static double deadline;
 static void titles(void) {
     char title[600] = "eX-dR1VE    /    Genesis + Saturn";
     if (playing)
-        snprintf(title, sizeof title, "eX-dR1VE    /    %.245s    /    %s    /    %.3f Hz%s%s", base(game),
-                 names[systemId], fps, crt ? "    /    Sony PVM" : "", recording ? "    /    REC" : "");
+        snprintf(title, sizeof title, "eX-dR1VE    /    %.245s    /    %s    /    %.3f Hz%s%s%s", base(game),
+                 names[systemId], fps, crt ? "    /    " : "", crt ? crtNames[crtStyle] : "", recording ? "    /    REC" : "");
     if (playing ? strictLive : accuracy)
         SDL_strlcat(title, "    /    Hardware Accuracy", sizeof title);
     SDL_SetWindowTitle(window, title);
@@ -219,8 +219,13 @@ static void uiAction(int id) {
         if (playing && !systemId)
             devices();
     }
-    if (id == 26 || id == 27)
-        crt = id == 26;
+    if (id >= CRT_FIRST && id <= CRT_OFF) {
+        crt = id != CRT_OFF;
+        if (crt)
+            crtStyle = id - CRT_FIRST;
+        expires = 0;
+        settings(true);
+    }
     if (id >= 30 && id < 36) {
         int *values[] = {&lines, &split, &glow};
         int *v = values[(id - 30) / 2];
@@ -229,6 +234,7 @@ static void uiAction(int id) {
     }
     if (id == 36) {
         crt = 1;
+        crtStyle = 0;
         lines = split = 80;
         glow = 43;
     }
@@ -320,9 +326,19 @@ static void hotkey(SDL_Keycode k, int mods) {
     if (k == SDLK_F2)
         menu = menu == 3 ? (playing ? 0 : 1) : 3;
     if (k == SDLK_F3) {
-        crt = !crt;
+        if (mods & KMOD_SHIFT) {
+            crtStyle = (crtStyle + 1) % COUNT(crtNames);
+            crt = 1;
+        } else
+            crt = !crt;
         settings(true);
-        say(crt ? "Sony PVM CRT" : "Original pixels");
+        if (menu == 2) {
+            focus = displayFocus();
+            expires = 0;
+        } else if (crt)
+            say("%s CRT", crtNames[crtStyle]);
+        else
+            say("Original pixels");
     }
     if (k == SDLK_F4)
         menu = menu == 2 ? (playing ? 0 : 1) : 2;
@@ -539,7 +555,7 @@ static int runApp(const char *arg) {
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
     SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
-    window = SDL_CreateWindow("eX-dR1VE 1.7", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 960, 720,
+    window = SDL_CreateWindow("eX-dR1VE 1.8", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 960, 720,
                               SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
     SDL_GLContext context = window ? SDL_GL_CreateContext(window) : NULL;
     if (!context || !initGL())

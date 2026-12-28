@@ -8,7 +8,7 @@ static void desktopLink(void) {
         say("Could not locate program or desktop");
         return;
     }
-    lstrcatW(dest, L"\\eX-dR1VE 1.7.lnk");
+    lstrcatW(dest, L"\\eX-dR1VE 1.8.lnk");
     if (GetFileAttributesW(dest) != INVALID_FILE_ATTRIBUTES) {
         say("Desktop link already exists. Remove it to recreate");
         return;

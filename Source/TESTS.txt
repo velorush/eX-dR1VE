@@ -1,3 +1,19 @@
+eX-dR1VE 1.8   /   Display and main menu
+
+Linux x64 with Mesa offscreen rendering and dummy audio
+- Selected all four styles and Off by mouse. Verified the saved style,
+  F3 off/on, Shift+F3 cycling, default reset and legacy settings.
+- Checked the lowered gamepad message with a virtual controller and the
+  Esc hint on the main screen. Checked the Display screen for text fit.
+- Ran Forged Hammer FH156 with the Linux Yabause core and captured the
+  same game frame in all four CRT styles. Esc opened and closed the game
+  menu. Cycled through all styles during a 40-frame recording. ffprobe
+  reported H.264 video and stereo AAC audio at matching durations.
+- Windows x64 cross-build. Verified the ten embedded icon sizes and the
+  timestamped self-signature. No native Windows or physical pad test.
+  The four runtime DLLs and FFmpeg are unchanged from 1.7.
+
+Previous build
 eX-dR1VE 1.7   /   Windows x64
 
 The frontend is cross-compiled with Zig 0.13.0. Test runs used Linux x64

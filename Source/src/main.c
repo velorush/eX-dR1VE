@@ -36,10 +36,14 @@ static bool quit, playing, paused, testing, shutdownCore, fullscreen;
 static bool accuracy;
 static int menu = 1, systemId, preferred, crt = 1, lines = 80, split = 80, glow = 43, buttons = 6;
 static const char *names[] = {"Genesis Plus GX", "Beetle Saturn", "Yabause"};
+static const char *crtNames[] = {"Sony PVM", "Arcade", "Home TV", "Studio"};
+static int crtStyle;
+static bool padNotice;
 static char notice[260];
 static Uint64 expires;
 static void say(const char *fmt, ...) {
     va_list ap;
+    padNotice = false;
     va_start(ap, fmt);
     vsnprintf(notice, sizeof notice, fmt, ap);
     va_end(ap);
@@ -51,6 +55,7 @@ static void logcb(enum retro_log_level l, const char *fmt, ...) {
     if (!logfile || l == RETRO_LOG_DEBUG)
         return;
     va_list ap;
+    padNotice = false;
     va_start(ap, fmt);
     vfprintf(logfile, fmt, ap);
     va_end(ap);
@@ -77,13 +82,13 @@ static const char *base(const char *s) {
     return r;
 }
 static void settings(bool write) {
-    int a[7] = {crt, lines, split, glow, preferred, buttons, 0};
+    int a[8] = {crt, lines, split, glow, preferred, buttons, 0, 0};
     FILE *f = fopen("Display.cfg", write ? "w" : "r");
     if (!f)
         return;
     if (write)
-        fprintf(f, "%d %d %d %d %d %d %d\n", crt, lines, split, glow, preferred, buttons, accuracy);
-    else if (fscanf(f, "%d %d %d %d %d %d %d", a, a + 1, a + 2, a + 3, a + 4, a + 5, a + 6) >= 6) {
+        fprintf(f, "%d %d %d %d %d %d %d %d\n", crt, lines, split, glow, preferred, buttons, accuracy, crtStyle);
+    else if (fscanf(f, "%d %d %d %d %d %d %d %d", a, a + 1, a + 2, a + 3, a + 4, a + 5, a + 6, a + 7) >= 6) {
         crt = !!a[0];
         lines = SDL_clamp(a[1], 0, 100);
         split = SDL_clamp(a[2], 0, 100);
@@ -91,6 +96,7 @@ static void settings(bool write) {
         preferred = SDL_clamp(a[4], 0, 2);
         buttons = a[5] == 3 ? 3 : 6;
         accuracy = a[6] == 1;
+        crtStyle = (unsigned)a[7] < COUNT(crtNames) ? a[7] : 0;
     }
     fclose(f);
 }

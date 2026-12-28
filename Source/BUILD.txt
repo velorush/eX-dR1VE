@@ -1,4 +1,4 @@
-eX-dR1VE 1.7
+eX-dR1VE 1.8
 
 The custom C frontend is under src. Compile only main.c, which includes
 the other modules in order. If formatting the code, disable include sorting.
@@ -18,7 +18,7 @@ Windows x64 cross-build using Zig 0.13.0 and SDL 2.32.10 MinGW development
 package, from the Source directory in a bash shell. Change sdl to your path.
 
 sdl=/path/to/SDL2-2.32.10/x86_64-w64-mingw32
-zig cc -target x86_64-windows-gnu -O2 -I$sdl/include/SDL2 -L$sdl/lib -Isrc -o ../eX-dR1VE-1.7.exe src/main.c src/app.rc $sdl/lib/libSDL2.dll.a -lcomdlg32 -lopengl32 -lshell32 -luser32 -lbcrypt -lole32 -luuid -Wl,--subsystem,windows -s
+zig cc -target x86_64-windows-gnu -O2 -I$sdl/include/SDL2 -L$sdl/lib -Isrc -o ../eX-dR1VE-1.8.exe src/main.c src/app.rc $sdl/lib/libSDL2.dll.a -lcomdlg32 -lopengl32 -lshell32 -luser32 -lbcrypt -lole32 -luuid -Wl,--subsystem,windows -s
 
 Linux regression test with SDL2 development headers, desktop GL, OpenSSL development headers, FFmpeg with
 libx264 on PATH and matching Linux x86_64 libretro .so files
@@ -28,7 +28,10 @@ this test writes settings, saves, raw framebuffer snapshots and a clip.
 cc -DTWIN_TEST -O2 $(sdl2-config --cflags) src/main.c -o /path/to/test/twin $(sdl2-config --libs) -lGL -lcrypto -lm
 SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy /path/to/test/twin /path/to/game
 
-Omit the game argument to run the menu-only tests.
+Omit the game argument to run the menu-only tests. For the CRT recording
+test also define CRT_GAME_TEST, use the Linux Yabause build below, set
+Display.cfg to 1 80 80 43 2 6 0 and pass an absolute path to the
+Forged Hammer FH156 CUE file. The game is supplied separately.
 
 The test driver in test.h drives two SDL virtual gamepads and sends synthetic
 commands through Esc, Capture Video, Stop Capture and F5. Its timing is tailored to Forged Hammer
@@ -48,9 +51,11 @@ saves. The test makes temporary firmware fixtures and a small original
 
 SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy TEST_DISC="/absolute/path/MANTIDAE.cue" /path/to/test/twin
 
-The normal test build reads Display.cfg. The seven integers select CRT,
+The normal test build reads Display.cfg. The first seven integers select CRT,
 scanlines, RGB split, bloom, preferred Saturn core, pad type and Hardware
-Accuracy. A six-integer 1.2 file has Standard selected. For the strict
+Accuracy. The eighth selects Sony PVM (0), Arcade (1), Home TV (2) or
+Studio (3). A missing or invalid style falls back to Sony PVM.
+A six-integer 1.2 file has Standard selected. For the strict
 Genesis test use the line 1 80 80 43 2 6 1 and pass the v003 ROM path.
 
 For a two-process slot test add -DSLOTS_TEST alongside -DTWIN_TEST. Use a
@@ -95,7 +100,7 @@ identity that you control, then regenerate the checksums after signing.
 Check the signed executable icon using Python 3 with pefile installed.
 From the repository root run
 
-python Source/check-icon.py eX-dR1VE-1.7.exe extracted.ico
+python Source/check-icon.py eX-dR1VE-1.8.exe extracted.ico
 
 The optional destination must not exist. The script checks the icon group
 and each image, then compares it to the original build input in Source/src.

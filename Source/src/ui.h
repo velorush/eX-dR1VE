@@ -5,6 +5,8 @@ static bool click, mouseMoved;
 static int action, focus, previousMenu = -1;
 static int savedFocus[8] = {0, 11, 26, 1, 28, 52, 38, 4};
 static int slotReturn = 1;
+enum { CRT_FIRST = 71, CRT_OFF = CRT_FIRST + COUNT(crtNames) };
+static int displayFocus(void) { return crt ? CRT_FIRST + crtStyle : CRT_OFF; }
 
 static unsigned heldPad;
 static bool confirmExit;
@@ -52,11 +54,14 @@ static void menuLayout(void) {
         for (int i = 0; i < COUNT(ids); i++)
             zone(83, 55 + i * 19, 154, 17, ids[i]);
     } else if (menu == 2) {
-        zone(108, 65, 84, 17, 26);
-        zone(198, 65, 89, 17, 27);
+        zone(23, 59, 65, 18, CRT_FIRST);
+        zone(91, 59, 53, 18, CRT_FIRST + 1);
+        zone(147, 59, 59, 18, CRT_FIRST + 2);
+        zone(209, 59, 53, 18, CRT_FIRST + 3);
+        zone(265, 59, 32, 18, CRT_OFF);
         for (int j = 0; j < 3; j++) {
-            zone(115, 89 + j * 23, 19, 17, 30 + 2 * j);
-            zone(268, 89 + j * 23, 19, 17, 31 + 2 * j);
+            zone(115, 94 + j * 22, 19, 17, 30 + 2 * j);
+            zone(268, 94 + j * 22, 19, 17, 31 + 2 * j);
         }
         zone(31, 161, 126, 18, 36);
         zone(163, 161, 126, 18, 9);
@@ -100,7 +105,7 @@ static void menuLayout(void) {
         if (menu == 1 && playing && previousMenu <= 0)
             focus = 4;
         if (menu == 2)
-            focus = crt ? 26 : 27;
+            focus = displayFocus();
         if (menu == 4)
             focus = previousMenu == 6 ? 37 : (accuracy ? 29 : 28);
         if (menu == 7)
@@ -242,6 +247,14 @@ static void option(int id, const char *s, bool active) {
     Choice b = choices[i];
     bool hot = focus == id && binding < 0;
     frameBox(b.x, b.y, b.w, b.h, hot);
+    if (id >= CRT_FIRST && id <= CRT_OFF) {
+        if (active) {
+            cut(b.x + 3, b.y + 3, b.w - 6, b.h - 6, 2, 0x13417d);
+            box(b.x + 7, b.y + b.h - 4, b.w - 14, 1, 0x46edff);
+        }
+        label(b.x + b.w / 2, b.y + 5, s, active ? ice : white);
+        return;
+    }
     if (active) {
         cut(b.x + 3, b.y + 3, b.w - 6, b.h - 6, 1, 0x263581);
         if (b.w > 50)
@@ -351,8 +364,17 @@ static void mainPage(void) {
     if (playing) {
         option(4, "RESUME", false);
         option(7, "STATES", false);
-        cut(125, 116, 70, 13, 3, dark);
-        label(160, 119, "ESC PAUSE", ice);
+    }
+    // Reserve the gap between the console names and the command row.
+    bool connected = padNotice && notice[0] && SDL_GetTicks64() < expires;
+    int cx = connected ? 237 : 160;
+    cut(cx - 49, 143, 98, 11, 3, dark);
+    cut(cx - 46, 144, 23, 9, 2, 0x235785);
+    word(cx - 43, 145, "ESC", ice);
+    word(cx - 16, 145, "GAME MENU", white);
+    if (connected) {
+        cut(10, 143, 153, 11, 3, dark);
+        label(86, 145, notice, ice);
     }
     const char *titles[] = {"DISPLAY", "CONTROLS", "SYSTEM", "CAPTURES", "EXIT"};
     for (int i = 0; i < COUNT(cards); i++) {
@@ -430,17 +452,22 @@ static void submenu(void) {
     if (menu == 2) {
         monitorIcon(51, 32);
         metal(176, 20, "DISPLAY", 3, 4, chrome);
-        word(32, 70, "VIDEO MODE", chrome[6]);
-        option(26, "SONY PVM", crt);
-        option(27, "ORIGINAL", !crt);
+        for (int i = 0; i < COUNT(crtNames); i++)
+            option(CRT_FIRST + i, crtNames[i], crt && crtStyle == i);
+        option(CRT_OFF, "OFF", !crt);
+        const char *styles[] = {"SONY PVM  /  CLASSIC RGB",
+                                "ARCADE  /  BOLD SLOT MASK",
+                                "HOME TV  /  WARM COMPOSITE",
+                                "STUDIO  /  FINE GRILLE"};
+        label(160, 81, crt ? styles[crtStyle] : "ORIGINAL PIXELS", ice);
         int vals[] = {lines, split, glow};
         const char *labs[] = {"SCANLINES", "RGB SPLIT", "BLOOM"};
         for (int i = 0; i < 3; i++) {
-            int y = 89 + 23 * i;
+            int y = 94 + 22 * i;
             char pct[12];
             snprintf(pct, sizeof pct, "%3d%%", vals[i]);
             word(32, y + 5, labs[i], white);
-            word(84, y + 5, pct, ice);
+            word(89, y + 5, pct, ice);
             option(30 + i * 2, "-", false);
             option(31 + i * 2, "+", false);
             box(138, y + 3, 126, 11, dark);
@@ -454,7 +481,7 @@ static void submenu(void) {
         }
         option(36, "RESTORE DEFAULTS", false);
         option(9, fullscreen ? "WINDOW MODE F11" : "FULLSCREEN F11", false);
-        label(160, 184, "F3  TOGGLE CRT    F5  RECORD MP4", sky);
+        label(160, 184, "F3  TOGGLE    SHIFT F3  NEXT CRT", sky);
     } else if (menu == 3) {
         padIcon(50, 32);
         metal(178, 20, "CONTROLS", 3, 4, chrome);
@@ -631,7 +658,7 @@ static void footer(void) {
     label(160, 228, msg, ice);
 }
 static void message(void) {
-    if (SDL_GetTicks64() >= expires || !notice[0])
+    if (SDL_GetTicks64() >= expires || !notice[0] || (padNotice && menu == 1))
         return;
     int n = (int)strlen(notice);
     int count = (n + 49) / 50;

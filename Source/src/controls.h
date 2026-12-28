@@ -27,7 +27,8 @@ static void scanPads(void) {
         else
             SDL_JoystickClose(p->js);
         memset(p, 0, sizeof *p);
-        say("Pad %d disconnected", i + 1);
+        say("Gamepad %d disconnected", i + 1);
+        padNotice = true;
     }
     for (int j = 0; j < SDL_NumJoysticks(); j++) {
         int slot = -1, found = 0;
@@ -57,7 +58,8 @@ static void scanPads(void) {
         }
         if (f)
             fclose(f);
-        say("Pad %d connected", slot + 1);
+        say("Gamepad %d connected", slot + 1);
+        padNotice = true;
     }
 }
 /* One physical gesture can send hat, axis and button events. Arm only
